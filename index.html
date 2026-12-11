@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ordo Temporis — Календарь от Сотворения Мира</title>
+  <style>
+    :root {
+      --bg: #12100e;
+      --card: #1e1b18;
+      --border: #3a3228;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --text: #eae4dc;
+      --muted: #9e9589;
+      --accent: #8b2635;
+      --memorial: #4a5568;
+      --family: #2f6f4e;
+      --today-bg: rgba(212, 175, 55, 0.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      text-align: center;
+      padding: 8px 0 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      font-size: 1.3rem;
+      color: var(--gold);
+      letter-spacing: 0.4px;
+      font-weight: 600;
+    }
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      flex: 1 1 30%;
+      background: #1a1714;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #12100e;
+      border-color: var(--gold);
+    }
+    .tab-section { display: none; flex-direction: column; gap: 14px; }
+    .tab-section.active { display: flex; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    .search-label {
+      font-size: 0.78rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+      display: block;
+      font-weight: 600;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    input[type="date"], input[type="text"], input[type="number"], select {
+      background: #141210;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color-scheme: dark;
+    }
+    input[type="date"], input[type="text"] {
+      flex: 1;
+      min-width: 130px;
+    }
+    .old-search-grid {
+      display: grid;
+      grid-template-columns: 62px 1fr 84px auto;
+      gap: 6px;
+      width: 100%;
+    }
+    @media (max-width: 430px) {
+      .old-search-grid { grid-template-columns: 60px 1fr; }
+    }
+    input::placeholder { color: #6e665c; }
+    button, .link-btn {
+      background: var(--gold);
+      color: #12100e;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:active, .link-btn:active { opacity: 0.85; }
+    .btn-secondary {
+      background: #2a2520;
+      color: var(--gold-light);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: #5c1d26;
+      color: #f8d7da;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    .divider {
+      border-top: 1px dashed var(--border);
+      margin: 12px 0;
+    }
+    .nav-btns {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .nav-btns button {
+      flex: 1;
+      background: #2a2520;
+      color: var(--gold-light);
+      border: 1px solid var(--border);
+      padding: 8px;
+      font-size: 0.85rem;
+    }
+
+    .reminder-banner {
+      background: linear-gradient(135deg, #2a2118 0%, #1c1815 100%);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .reminder-banner-title {
+      font-size: 0.8rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .reminder-row {
+      font-size: 0.88rem;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .reminder-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .reminder-badge {
+      background: var(--gold);
+      color: #12100e;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      align-self: center;
+    }
+    .gregorian-ref {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      background: #141210;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #2b251f;
+    }
+
+    .result-year {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-align: center;
+    }
+    .result-date {
+      font-size: 1.25rem;
+      text-align: center;
+      margin: 6px 0;
+      color: var(--gold-light);
+    }
+    .result-meta {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .timeless-badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+      margin: 8px 0;
+    }
+    .events-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .events-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .event-item {
+      font-size: 0.92rem;
+      padding: 6px 10px;
+      background: rgba(139, 38, 53, 0.25);
+      border-left: 3px solid var(--gold);
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+    .event-item.personal {
+      background: rgba(47, 111, 78, 0.28);
+      border-left-color: #68d391;
+    }
+    .event-item.memorial {
+      background: rgba(74, 85, 104, 0.35);
+      border-left-color: #a0aec0;
+    }
+    .no-event {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .grid-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .grid-title {
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--gold);
+      font-weight: 600;
+      flex: 1;
+    }
+    .month-nav-btn {
+      background: #2a2520;
+      color: var(--gold-light);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .weekday-hdr {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding-bottom: 6px;
+      font-weight: 600;
+    }
+    .day-cell {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: #171412;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      cursor: pointer;
+      position: relative;
+    }
+    .day-cell.active {
+      background: var(--today-bg);
+      border-color: var(--gold);
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+    .day-cell.has-holiday::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      background: #e05a6d;
+      border-radius: 50%;
+      position: absolute;
+      bottom: 3px;
+    }
+    .day-cell.has-personal::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      background: #68d391;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      right: 4px;
+    }
+    .day-sub {
+      font-size: 0.6rem;
+      color: var(--muted);
+      line-height: 1;
+      margin-top: 2px;
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    .summary-table th {
+      text-align: left;
+      color: var(--gold);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+    .summary-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid #29241e;
+    }
+    .summary-table tr { cursor: pointer; }
+    .summary-table tr:hover { background: rgba(212, 175, 55, 0.08); }
+    .summary-table tr.current-month-row {
+      background: rgba(212, 175, 55, 0.16);
+      font-weight: 600;
+      color: var(--gold-light);
+    }
+    .profile-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .saved-date-item, .support-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      background: #141210;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .saved-date-info strong, .support-info strong {
+      display: block;
+      color: var(--gold-light);
+      font-size: 0.94rem;
+    }
+    .saved-date-info span, .support-info span {
+      font-size: 0.8rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .contact-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .contact-grid .link-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="mainTitle">Ordo Temporis — Календарь от Сотворения Мира</h1>
+      <div class="subtitle" id="userGreeting">13 месяцев по 28 дней • Начало года в весеннее равноденствие</div>
+    </header>
+
+    <div id="remindersContainer"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="calendarTab">Календарь</button>
+      <button class="tab-btn" data-tab="summaryTab">13 месяцев</button>
+      <button class="tab-btn" data-tab="profileTab">Профиль</button>
+      <button class="tab-btn" data-tab="contactTab">Связь</button>
+      <button class="tab-btn" data-tab="supportTab">Поддержка</button>
+    </div>
+
+    <!-- ВКЛАДКА 1: КАЛЕНДАРЬ -->
+    <div id="calendarTab" class="tab-section active">
+      <div class="card">
+        <span class="search-label">1. Поиск по современному стилю</span>
+        <div class="controls" style="margin-bottom: 8px;">
+          <input type="text" id="textDateInput" placeholder="ДД.ММ.ГГГГ" inputmode="numeric">
+          <button id="searchTextBtn">Найти</button>
+        </div>
+        <div class="controls">
+          <input type="date" id="datePicker">
+          <button id="todayBtn" class="btn-secondary">Сегодня</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <span class="search-label">2. Обратный поиск (по старому стилю)</span>
+        <div class="old-search-grid">
+          <select id="oldDaySelect" title="Число (1-28)"></select>
+          <select id="oldMonthSelect" title="Месяц (1-13)"></select>
+          <input type="number" id="oldYearInput" placeholder="Лето" inputmode="numeric">
+          <button id="searchOldBtn">Найти</button>
+        </div>
+
+        <div class="nav-btns">
+          <button id="prevDayBtn">← Пред. день</button>
+          <button id="nextDayBtn">След. день →</button>
+        </div>
+      </div>
+
+      <div class="card" id="resultCard">
+        <div class="gregorian-ref" id="gregorianRef">—</div>
+        <div class="result-year" id="smzhYear">—</div>
+        <div id="dateDisplay"></div>
+        <div class="result-meta" id="equinoxInfo"></div>
+
+        <div class="events-box">
+          <div class="events-title">Православный месяцеслов и семейные даты</div>
+          <div id="eventsList"></div>
+        </div>
+      </div>
+
+      <div class="card" id="gridCard">
+        <div class="grid-header">
+          <button class="month-nav-btn" id="prevMonthBtn">← Месяц</button>
+          <div class="grid-title" id="gridTitle">Сетка месяца</div>
+          <button class="month-nav-btn" id="nextMonthBtn">Месяц →</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 2: СВОДНАЯ ТАБЛИЦА 13 МЕСЯЦЕВ -->
+    <div id="summaryTab" class="tab-section">
+      <div class="card">
+        <span class="search-label" id="summaryHeader">Сводная таблица 13 месяцев</span>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+          Нажмите на любой месяц, чтобы открыть его сетку по дням.
+        </p>
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Месяц (13-мес.)</th>
+              <th>Современные даты</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 3: ПРОФИЛЬ И СЕМЕЙНЫЕ ДАТЫ -->
+    <div id="profileTab" class="tab-section">
+      <div class="card">
+        <span class="search-label">Профиль пользователя</span>
+        <div class="controls">
+          <input type="text" id="userNameInput" placeholder="Введите ваше ФИО">
+          <button id="saveNameBtn">Сохранить</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="search-label">Добавить важную дату (Рождение / Память)</span>
+        <div class="profile-form">
+          <select id="eventTypeSelect">
+            <option value="my_bday">Мой день рождения</option>
+            <option value="family_bday">День рождения (родственник / ребёнок)</option>
+            <option value="memorial">День смерти (поминовение родственника)</option>
+            <option value="other">Именины / памятная семейная дата</option>
+          </select>
+          <input type="text" id="personNameInput" placeholder="Имя / ФИО или степень родства (напр. Сын Иван)">
+          <div class="controls">
+            <input type="text" id="personDateInput" placeholder="Дата: ДД.ММ.ГГГГ" inputmode="numeric">
+            <select id="remindDaysSelect" title="Напомнить за">
+              <option value="14">За 14 дней</option>
+              <option value="7" selected>За 7 дней</option>
+              <option value="3">За 3 дня</option>
+              <option value="1">За 1 день</option>
+            </select>
+          </div>
+          <button id="addEventBtn">+ Добавить дату в календарь</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="search-label">Сохранённые даты и помянник</span>
+        <div id="savedDatesList"></div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 4: СВЯЗЬ -->
+    <div id="contactTab" class="tab-section">
+      <div class="card">
+        <span class="search-label">Обратная связь с разработчиком</span>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+          По вопросам работы календаря, предложениям и уточнению памятных дат вы можете написать напрямую:
+        </p>
+        <div class="contact-grid">
+          <a id="tgLinkBtn" href="#" target="_blank" rel="noopener" class="link-btn">
+            ✈ Написать в Telegram
+          </a>
+          <a id="emailLinkBtn" href="#" class="link-btn btn-secondary">
+            ✉ Отправить письмо на Email
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 5: ПОДДЕРЖКА -->
+    <div id="supportTab" class="tab-section">
+      <div class="card">
+        <span class="search-label">Поддержать развитие проекта</span>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+          Если календарь оказался полезным, вы можете поддержать его развитие и выпуск обновлений:
+        </p>
+
+        <div style="margin-bottom: 14px;">
+          <a id="boostyLinkBtn" href="#" target="_blank" rel="noopener" class="link-btn" style="width:100%; padding:12px;">
+            ★ Поддержать на Boosty
+          </a>
+        </div>
+
+        <div class="support-item">
+          <div class="support-info">
+            <strong>Банковская карта</strong>
+            <span id="cardNumberDisplay">—</span>
+          </div>
+          <button class="btn-secondary" onclick="copyText('card')">Копировать</button>
+        </div>
+
+        <div class="support-item">
+          <div class="support-info">
+            <strong>Криптокошелёк TON</strong>
+            <span id="tonWalletDisplay">—</span>
+          </div>
+          <button class="btn-secondary" onclick="copyText('ton')">Копировать</button>
+        </div>
+
+        <div class="support-item">
+          <div class="support-info">
+            <strong>Криптокошелёк ERC20 (ETH / USDT)</strong>
+            <span id="erc20WalletDisplay">—</span>
+          </div>
+          <button class="btn-secondary" onclick="copyText('erc20')">Копировать</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      1–10: Март–Декабрь • 11: Январь • 12: Февраль • 13: Ундецимбер
+    </footer>
+  </div>
+  <script>
+    // ВПИШИТЕ СЮДА СВОИ КОНТАКТЫ И РЕКВИЗИТЫ
+    const CONFIG = {
+      telegramUrl: "https://t.me",
+      email: "cooldownandrelax@gmail.com",
+      boostyUrl: "https://boosty.to/cooldownandrelax",
+      bankCard: "0000 0000 0000 0000",
+      tonWallet: "UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ",
+      erc20Wallet: "0x0000000000000000000000000000000000000000"
+    };
+
+    document.getElementById("tgLinkBtn").href = CONFIG.telegramUrl;
+    document.getElementById("emailLinkBtn").href = `mailto:${CONFIG.email}`;
+    document.getElementById("boostyLinkBtn").href = CONFIG.boostyUrl;
+    document.getElementById("cardNumberDisplay").textContent = CONFIG.bankCard;
+    document.getElementById("tonWalletDisplay").textContent = CONFIG.tonWallet;
+    document.getElementById("erc20WalletDisplay").textContent = CONFIG.erc20Wallet;
+
+    window.copyText = function(type) {
+      const map = {
+        card: CONFIG.bankCard,
+        ton: CONFIG.tonWallet,
+        erc20: CONFIG.erc20Wallet
+      };
+      const val = map[type];
+      if (!val) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => alert("Скопировано: " + val));
+      } else {
+        const tmp = document.createElement("textarea");
+        tmp.value = val;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+        alert("Скопировано: " + val);
+      }
+    };
+
+    const MONTHS_13 = [
+      { num: 1, name: "Март", latin: "Martius" },
+      { num: 2, name: "Апрель", latin: "Aprilis" },
+      { num: 3, name: "Май", latin: "Maius" },
+      { num: 4, name: "Июнь", latin: "Iunius" },
+      { num: 5, name: "Июль", latin: "Iulius" },
+      { num: 6, name: "Август", latin: "Augustus" },
+      { num: 7, name: "Сентябрь", latin: "September" },
+      { num: 8, name: "Октябрь", latin: "October" },
+      { num: 9, name: "Ноябрь", latin: "November" },
+      { num: 10, name: "Декабрь", latin: "December" },
+      { num: 11, name: "Январь", latin: "Ianuarius" },
+      { num: 12, name: "Февраль", latin: "Februarius" },
+      { num: 13, name: "Ундецимбер", latin: "Undecimber" }
+    ];
+
+    const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+    const WEEKDAYS_FULL = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
+    const FIXED_HOLIDAYS = {
+      "01-07": "Рождество Христово (Двунадесятый праздник)",
+      "01-14": "Обрезание Господне • Свт. Василия Великого",
+      "01-19": "Крещение Господне / Богоявление (Двунадесятый)",
+      "01-25": "Мц. Татианы Римской",
+      "02-06": "Блж. Ксении Петербургской",
+      "02-15": "Сретение Господне (Двунадесятый праздник)",
+      "03-05": "Иверской иконы Божией Матери",
+      "04-07": "Благовещение Пресвятой Богородицы (Двунадесятый)",
+      "05-06": "Вмч. Георгия Победоносца",
+      "05-22": "Перенесение мощей свт. Николая Чудотворца",
+      "05-24": "Равноапостольных Кирилла и Мефодия",
+      "06-03": "Владимирской иконы Божией Матери",
+      "07-07": "Рождество Иоанна Предтечи (Великий праздник)",
+      "07-08": "Блгвв. кн. Петра и кн. Февронии Муромских",
+      "07-12": "Первоверховных апостолов Петра и Павла",
+      "07-17": "Царственных страстотерпцев",
+      "07-18": "Прп. Сергия Радонежского",
+      "07-21": "Явление иконы Пресвятой Богородицы во граде Казани",
+      "07-28": "Равноапостольного великого князя Владимира • Крещение Руси",
+      "08-01": "Прп. Серафима Саровского",
+      "08-02": "Пророка Божия Илии",
+      "08-09": "Вмч. и целителя Пантелеимона",
+      "08-14": "Происхождение Честных Древ Животворящего Креста • Начало Успенского поста",
+      "08-19": "Преображение Господне (Двунадесятый праздник)",
+      "08-28": "Успение Пресвятой Богородицы (Двунадесятый праздник)",
+      "09-11": "Усекновение главы Иоанна Предтечи (Великий праздник)",
+      "09-21": "Рождество Пресвятой Богородицы (Двунадесятый праздник)",
+      "09-27": "Воздвижение Креста Господня (Двунадесятый праздник)",
+      "10-08": "Преставление прп. Сергия Радонежского",
+      "10-14": "Покров Пресвятой Богородицы (Великий праздник)",
+      "11-04": "Казанской иконы Божией Матери",
+      "11-08": "Вмч. Димитрия Солунского",
+      "11-21": "Собор Архистратига Михаила и прочих Небесных Сил",
+      "11-28": "Начало Рождественского поста",
+      12-04": "Введение во храм Пресвятой Богородицы (Двунадесятый)",
+      "12-13": "Апостола Андрея Первозванного",
+      "12-19": "День святителя Николая Чудотворца",
+      "12-25": "Свт. Спиридона Тримифунтского"
+    };
+    function getVernalEquinox(year) {
+      const Y = (year - 2000) / 1000;
+      const JDE0 = 2451623.80984 + 365242.37404 * Y + 0.05169 * Y * Y - 0.00411 * Y * Y * Y - 0.00057 * Y * Y * Y * Y;
+      const d = Math.floor(JDE0 + 0.5) - 2440588;
+      const date = new Date(Date.UTC(1970, 0, 1 + d));
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function getOrthodoxEaster(year) {
+      const a = year % 4;
+      const b = year % 7;
+      const c = year % 19;
+      const d = (19 * c + 15) % 30;
+      const e = (2 * a + 4 * b - d + 34) % 7;
+      const month = Math.floor((d + e + 114) / 31);
+      const day = ((d + e + 114) % 31) + 1;
+      const julianDate = new Date(year, month - 1, day);
+      const century = Math.floor(year / 100);
+      const shift = century - Math.floor(century / 4) - 2;
+      julianDate.setDate(julianDate.getDate() + shift);
+      return julianDate;
+    }
+
+    function addDays(date, days) {
+      const res = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      res.setDate(res.getDate() + days);
+      return res;
+    }
+
+    function getOrthodoxEvents(date) {
+      const events = [];
+      const year = date.getFullYear();
+      const mm = String(date.getMonth() + 1).padStart(2, "0");
+      const dd = String(date.getDate()).padStart(2, "0");
+      const key = `${mm}-${dd}`;
+
+      if (FIXED_HOLIDAYS[key]) events.push(FIXED_HOLIDAYS[key]);
+
+      const easter = getOrthodoxEaster(year);
+      const diff = Math.round((date - easter) / (1000 * 60 * 60 * 24));
+
+      if (diff === 0) events.push("СВЕТЛОЕ ХРИСТОВО ВОСКРЕСЕНИЕ (ПАСХА)");
+      else if (diff === -57) events.push("Вселенская родительская (мясопустная) суббота");
+      else if (diff === -48) events.push("Начало Великого поста (Чистый понедельник)");
+      else if (diff === -36) events.push("Родительская суббота 2-й седмицы Великого поста");
+      else if (diff === -29) events.push("Родительская суббота 3-й седмицы Великого поста");
+      else if (diff === -22) events.push("Родительская суббота 4-й седмицы Великого поста");
+      else if (diff === -7) events.push("Вход Господень в Иерусалим (Вербное воскресенье)");
+      else if (diff >= -6 && diff <= -1) events.push("Страстная седмица");
+      else if (diff === 9) events.push("Радоница (Особое поминовение усопших)");
+      else if (diff === 39) events.push("Вознесение Господне (Двунадесятый праздник)");
+      else if (diff === 48) events.push("Троицкая родительская суббота");
+      else if (diff === 49) events.push("День Святой Троицы • Пятидесятница (Двунадесятый)");
+      else if (diff === 50) events.push("День Святого Духа");
+
+      const nov8 = new Date(year, 10, 8);
+      const dayOfWeek = nov8.getDay();
+      const daysBack = dayOfWeek === 6 ? 7 : (dayOfWeek + 1);
+      const dimitrievSat = addDays(nov8, -daysBack);
+      if (date.getTime() === dimitrievSat.getTime()) {
+        events.push("Димитриевская родительская суббота");
+      }
+
+      const petrovStart = addDays(easter, 57);
+      const petrovEnd = new Date(year, 6, 11);
+      if (date >= petrovStart && date <= petrovEnd) events.push("Петров (Апостольский) пост");
+
+      if (date.getMonth() === 7 && date.getDate() >= 14 && date.getDate() <= 27) {
+        events.push("Успенский пост");
+      }
+
+      if ((date.getMonth() === 10 && date.getDate() >= 28) ||
+          (date.getMonth() === 11) ||
+          (date.getMonth() === 0 && date.getDate() <= 6)) {
+        events.push("Рождественский пост");
+      }
+      return events;
+    }
+    let userProfile = JSON.parse(localStorage.getItem("smzh_profile") || '{"name":"","events":[]}');
+
+    function saveProfile() {
+      localStorage.setItem("smzh_profile", JSON.stringify(userProfile));
+      updateProfileUI();
+      render(currentSelectedDate);
+    }
+
+    function getPersonalEventsForDate(date) {
+      const m = date.getMonth() + 1;
+      const d = date.getDate();
+      const y = date.getFullYear();
+      return userProfile.events.filter(ev => ev.month === m && ev.day === d).map(ev => {
+        const yearsDiff = ev.year ? (y - ev.year) : null;
+        let label = "";
+        if (ev.type === "my_bday") {
+          label = `🎂 Мой день рождения${yearsDiff > 0 ? ` (${yearsDiff} лет)` : ""}`;
+        } else if (ev.type === "family_bday") {
+          label = `🎁 День рождения: ${ev.person}${yearsDiff > 0 ? ` (${yearsDiff} лет)` : ""}`;
+        } else if (ev.type === "memorial") {
+          label = `🕯 День памяти (поминовение): ${ev.person}${yearsDiff > 0 ? ` (${yearsDiff}-я годовщина)` : ""}`;
+        } else {
+          label = `✦ Памятная дата: ${ev.person}`;
+        }
+        return { text: label, type: ev.type };
+      });
+    }
+
+    function renderUpcomingReminders() {
+      const container = document.getElementById("remindersContainer");
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const upcoming = [];
+
+      userProfile.events.forEach(ev => {
+        let nextDate = new Date(today.getFullYear(), ev.month - 1, ev.day);
+        if (nextDate < today) {
+          nextDate = new Date(today.getFullYear() + 1, ev.month - 1, ev.day);
+        }
+        const daysLeft = Math.round((nextDate - today) / (1000 * 60 * 60 * 24));
+        const limit = ev.remindDays || 7;
+        if (daysLeft <= limit) {
+          const oldInfo = convertDate(nextDate);
+          const oldStr = oldInfo.isTimeless
+            ? `День вне времени (${oldInfo.smzhYear} лето)`
+            : `${oldInfo.dayOfMonth} ${oldInfo.month.name} ${oldInfo.smzhYear} л.`;
+          let title = ev.type === "my_bday" ? "Мой день рождения" :
+                      ev.type === "memorial" ? `День памяти: ${ev.person}` :
+                      ev.type === "family_bday" ? `День рождения: ${ev.person}` : ev.person;
+          upcoming.push({ daysLeft, title, nextDate, oldStr });
+        }
+      });
+
+      upcoming.sort((a, b) => a.daysLeft - b.daysLeft);
+
+      if (upcoming.length === 0) {
+        container.innerHTML = "";
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="reminder-banner">
+          <div class="reminder-banner-title">🔔 Ближайшие семейные и памятные даты</div>
+          ${upcoming.map(u => {
+            const when = u.daysLeft === 0 ? "СЕГОДНЯ" :
+                         u.daysLeft === 1 ? "Завтра" : `Через ${u.daysLeft} дн.`;
+            const greg = `${String(u.nextDate.getDate()).padStart(2,"0")}.${String(u.nextDate.getMonth()+1).padStart(2,"0")}`;
+            return `
+              <div class="reminder-row">
+                <div><strong>${u.title}</strong><br><span style="font-size:0.78rem;color:var(--muted);">${greg} нов. ст. • ${u.oldStr}</span></div>
+                <span class="reminder-badge">${when}</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+    function updateProfileUI() {
+      document.getElementById("userNameInput").value = userProfile.name || "";
+      document.getElementById("userGreeting").textContent = userProfile.name
+        ? `Летоисчисление • ${userProfile.name}`
+        : "13 месяцев по 28 дней • Начало года в весеннее равноденствие";
+
+      const list = document.getElementById("savedDatesList");
+      if (userProfile.events.length === 0) {
+        list.innerHTML = `<div class="no-event">Пока не добавлено ни одной даты.</div>`;
+      } else {
+        const typeNames = {
+          my_bday: "Мой день рождения",
+          family_bday: "День рождения",
+          memorial: "День памяти (упокоения)",
+          other: "Памятная дата"
+        };
+        list.innerHTML = userProfile.events.map((ev, idx) => {
+          const dStr = `${String(ev.day).padStart(2,"0")}.${String(ev.month).padStart(2,"0")}${ev.year ? "." + ev.year : ""}`;
+          return `
+            <div class="saved-date-item">
+              <div class="saved-date-info">
+                <strong>${ev.type === "my_bday" ? (userProfile.name || "Мой день рождения") : ev.person}</strong>
+                <span>${typeNames[ev.type]} • ${dStr} (напоминание за ${ev.remindDays || 7} дн.)</span>
+              </div>
+              <button class="btn-danger" onclick="deleteSavedEvent(${idx})">Удалить</button>
+            </div>
+          `;
+        }).join("");
+      }
+      renderUpcomingReminders();
+    }
+
+    window.deleteSavedEvent = function(idx) {
+      userProfile.events.splice(idx, 1);
+      saveProfile();
+    };
+
+    function convertDate(targetDate) {
+      const gYear = targetDate.getFullYear();
+      const eqCurrent = getVernalEquinox(gYear);
+      let startEquinox, smzhYear;
+
+      if (targetDate >= eqCurrent) {
+        startEquinox = eqCurrent;
+        smzhYear = gYear + 5508;
+      } else {
+        startEquinox = getVernalEquinox(gYear - 1);
+        smzhYear = (gYear - 1) + 5508;
+      }
+
+      const dayOfYear = Math.round((targetDate - startEquinox) / (1000 * 60 * 60 * 24));
+
+      if (dayOfYear < 364) {
+        const monthIndex = Math.floor(dayOfYear / 28);
+        const dayOfMonth = (dayOfYear % 28) + 1;
+        const weekOfMonth = Math.floor((dayOfMonth - 1) / 7) + 1;
+        const weekdayIndex = (dayOfMonth - 1) % 7;
+        return {
+          isTimeless: false,
+          smzhYear,
+          startEquinox,
+          dayOfYear: dayOfYear + 1,
+          month: MONTHS_13[monthIndex],
+          dayOfMonth,
+          weekOfMonth,
+          weekdayIndex
+        };
+      } else {
+        return {
+          isTimeless: true,
+          smzhYear,
+          startEquinox,
+          dayOfYear: dayOfYear + 1,
+          timelessDayNum: dayOfYear - 363
+        };
+      }
+    }
+
+    function formatRuDate(d) {
+      return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+    }
+    const oldDaySelect = document.getElementById("oldDaySelect");
+    for (let i = 1; i <= 28; i++) {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = i;
+      oldDaySelect.appendChild(opt);
+    }
+
+    const oldMonthSelect = document.getElementById("oldMonthSelect");
+    MONTHS_13.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.num;
+      opt.textContent = `${m.num}. ${m.name}`;
+      oldMonthSelect.appendChild(opt);
+    });
+
+    let currentSelectedDate = new Date();
+    currentSelectedDate = new Date(currentSelectedDate.getFullYear(), currentSelectedDate.getMonth(), currentSelectedDate.getDate());
+
+    function render(date) {
+      currentSelectedDate = date;
+      const yyyy = String(date.getFullYear()).padStart(4, "0");
+      const mm = String(date.getMonth() + 1).padStart(2, "0");
+      const dd = String(date.getDate()).padStart(2, "0");
+
+      document.getElementById("datePicker").value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("textDateInput").value = `${dd}.${mm}.${yyyy}`;
+      document.getElementById("gregorianRef").textContent = `Современный стиль: ${formatRuDate(date)}`;
+
+      const info = convertDate(date);
+      document.getElementById("smzhYear").textContent = `${info.smzhYear} лето от С.М.З.Х.`;
+      document.getElementById("oldYearInput").value = info.smzhYear;
+
+      const dateDisplay = document.getElementById("dateDisplay");
+      const gridCard = document.getElementById("gridCard");
+
+      if (info.isTimeless) {
+        dateDisplay.innerHTML = `
+          <div class="timeless-badge">
+            ✦ ДЕНЬ ВНЕ ВРЕМЕНИ (${info.timelessDayNum}-й) ✦<br>
+            <span style="font-size:0.85rem;font-weight:400;">Переходный день перед Новым Летом (${info.dayOfYear}-й день от равноденствия)</span>
+          </div>
+        `;
+        gridCard.style.display = "none";
+      } else {
+        gridCard.style.display = "block";
+        oldDaySelect.value = info.dayOfMonth;
+        oldMonthSelect.value = info.month.num;
+        dateDisplay.innerHTML = `
+          <div class="result-date">
+            <strong>${info.dayOfMonth} ${info.month.name}</strong> (${info.month.num}-й месяц)
+          </div>
+          <div class="result-meta">
+            ${info.weekOfMonth}-я неделя • ${WEEKDAYS_FULL[info.weekdayIndex]} • ${info.dayOfYear}-й день лета
+          </div>
+        `;
+        renderMonthGrid(info);
+      }
+
+      document.getElementById("equinoxInfo").textContent =
+        `Начало лета (равноденствие): ${formatRuDate(info.startEquinox)}`;
+
+      const orthoEvents = getOrthodoxEvents(date);
+      const personalEvents = getPersonalEventsForDate(date);
+      const eventsList = document.getElementById("eventsList");
+
+      let htmlEvents = "";
+      personalEvents.forEach(pe => {
+        const cls = pe.type === "memorial" ? "memorial" : "personal";
+        htmlEvents += `<div class="event-item ${cls}">${pe.text}</div>`;
+      });
+      orthoEvents.forEach(oe => {
+        htmlEvents += `<div class="event-item">☦ ${oe}</div>`;
+      });
+
+      eventsList.innerHTML = htmlEvents || `<div class="no-event">На эту дату праздников и семейных событий не отмечено</div>`;
+      renderSummaryTable(info);
+    }
+
+    function renderMonthGrid(info) {
+      const grid = document.getElementById("calendarGrid");
+      document.getElementById("gridTitle").textContent =
+        `${info.month.name} (${info.month.num}-й) • ${info.smzhYear} лето`;
+
+      let html = WEEKDAYS.map(w => `<div class="weekday-hdr">${w}</div>`).join("");
+      const monthStartOffset = (info.month.num - 1) * 28;
+
+      for (let d = 1; d <= 28; d++) {
+        const cellGregorian = addDays(info.startEquinox, monthStartOffset + (d - 1));
+        const isActive = d === info.dayOfMonth ? "active" : "";
+        const hasHoliday = getOrthodoxEvents(cellGregorian).length > 0 ? "has-holiday" : "";
+        const hasPersonal = getPersonalEventsForDate(cellGregorian).length > 0 ? "has-personal" : "";
+        const subText = `${cellGregorian.getDate()}.${String(cellGregorian.getMonth() + 1).padStart(2, "0")}`;
+
+        html += `
+          <div class="day-cell ${isActive} ${hasHoliday} ${hasPersonal}" data-offset="${monthStartOffset + (d - 1)}">
+            <span>${d}</span>
+            <span class="day-sub">${subText}</span>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+
+      grid.querySelectorAll(".day-cel").forEach(cell => {
+        cell.addEventListener("click", () => {
+          const offset = parseInt(cell.getAttribute("data-offset"), 10);
+          render(addDays(info.startEquinox, offset));
+        });
+      });
+    }
+    function renderSummaryTable(info) {
+      document.getElementById("summaryHeader").textContent = `Сводная таблица на ${info.smzhYear} лето`;
+      const tbody = document.getElementById("summaryTableBody");
+      let rows = "";
+
+      MONTHS_13.forEach(m => {
+        const startOffset = (m.num - 1) * 28;
+        const endOffset = startOffset + 27;
+        const dStart = addDays(info.startEquinox, startOffset);
+        const dEnd = addDays(info.startEquinox, endOffset);
+        const s1 = dStart.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+        const s2 = dEnd.toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" });
+        const isCur = (!info.isTimeless && info.month.num === m.num) ? "current-month-row" : "";
+
+        rows += `
+          <tr class="${isCur}" data-offset="${startOffset}">
+            <td>${m.num}</td>
+            <td><strong>${m.name}</strong> <span style="color:var(--muted);font-size:0.78rem;">(${m.latin})</span></td>
+            <td>${s1} — ${s2}</td>
+          </tr>
+        `;
+      });
+
+      const nextEq = getVernalEquinox(info.startEquinox.getFullYear() + 1);
+      const totalDays = Math.round((nextEq - info.startEquinox) / (1000 * 60 * 60 * 24));
+      const timelessStart = addDays(info.startEquinox, 364);
+      const timelessEnd = addDays(nextEq, -1);
+      const tStr = totalDays === 365
+        ? timelessStart.toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" })
+        : `${timelessStart.toLocaleDateString("ru-RU", { day: "numeric", month: "short" })} — ${timelessEnd.toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" })}`;
+
+      rows += `
+        <tr data-offset="364">
+          <td>✦</td>
+          <td><strong>Дни вне времени</strong> (${totalDays - 364} дн.)</td>
+          <td>${tStr}</td>
+        </tr>
+      `;
+
+      tbody.innerHTML = rows;
+      tbody.querySelectorAll("tr").forEach(tr => {
+        tr.addEventListener("click", () => {
+          const offset = parseInt(tr.getAttribute("data-offset"), 10);
+          render(addDays(info.startEquinox, offset));
+          document.querySelector('[data-tab="calendarTab"]').click();
+        });
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+      });
+    });
+
+    document.getElementById("saveNameBtn").addEventListener("click", () => {
+      userProfile.name = document.getElementById("userNameInput").value.trim();
+      saveProfile();
+      alert("ФИО сохранено в профиле!");
+    });
+
+    document.getElementById("addEventBtn").addEventListener("click", () => {
+      const type = document.getElementById("eventTypeSelect").value;
+      const person = document.getElementById("personNameInput").value.trim();
+      const dateStr = document.getElementById("personDateInput").value.trim();
+      const remindDays = parseInt(document.getElementById("remindDaysSelect").value, 10);
+
+      if (type !== "my_bday" && !person) {
+        alert("Укажите имя родственника или название события.");
+        return;
+      }
+      const match = dateStr.match(/^(\d{1,2})[.\-\/](\d{1,2})(?:[.\-\/](\d{2,4}))?$/);
+      if (!match) {
+        alert("Введите дату в формате ДД.ММ.ГГГГ (или ДД.ММ)");
+        return;
+      }
+      const day = parseInt(match[1], 10);
+      const month = parseInt(match[2], 10);
+      const year = match[3] ? parseInt(match[3], 10) : null;
+
+      if (month < 1 || month > 12 || day < 1 || day > 31) {
+        alert("Некорректный день или месяц.");
+        return;
+      }
+
+      userProfile.events.push({ type, person, day, month, year, remindDays });
+      document.getElementById("personNameInput").value = "";
+      document.getElementById("personDateInput").value = "";
+      saveProfile();
+    });
+
+    function parseManualDate() {
+      const val = document.getElementById("textDateInput").value.trim();
+      const match = val.match(/^(\d{1,2})[.\-\/](\d{1,2})[.\-\/](\d{1,4})$/);
+      if (!match) {
+        alert("Введите дату в формате ДД.ММ.ГГГГ (например: 14.10.2026)");
+        return;
+      }
+      const d = parseInt(match[1], 10);
+      const m = parseInt(match[2], 10);
+      const y = parseInt(match[3], 10);
+      const parsed = new Date(y, m - 1, d);
+      if (parsed.getFullYear() !== y || parsed.getMonth() !== m - 1 || parsed.getDate() !== d) {
+        alert("Такой даты не существует. Проверьте день и месяц.");
+        return;
+      }
+      render(parsed);
+    }
+
+    function searchByOldStyle() {
+      const day = parseInt(oldDaySelect.value, 10);
+      const monthNum = parseInt(oldMonthSelect.value, 10);
+      const smzhYear = parseInt(document.getElementById("oldYearInput").value, 10);
+      if (isNaN(smzhYear) || smzhYear < 5509) {
+        alert("Укажите корректное лето от С.М.З.Х. (например: 7534)");
+        return;
+      }
+      const gYear = smzhYear - 5508;
+      const startEquinox = getVernalEquinox(gYear);
+      const offset = (monthNum - 1) * 28 + (day - 1);
+      render(addDays(startEquinox, offset));
+    }
+
+    document.getElementById("searchTextBtn").addEventListener("click", parseManualDate);
+    document.getElementById("textDateInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") parseManualDate();
+    });
+
+    document.getElementById("searchOldBtn").addEventListener("click", searchByOldStyle);
+    document.getElementById("oldYearInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchByOldStyle();
+    });
+
+    document.getElementById("datePicker").addEventListener("change", (e) => {
+      if (!e.target.value) return;
+      const [y, m, d] = e.target.value.split("-").map(Number);
+      render(new Date(y, m - 1, d));
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      const now = new Date();
+      render(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+    });
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => render(addDays(currentSelectedDate, -1)));
+    document.getElementById("nextDayBtn").addEventListener("click", () => render(addDays(currentSelectedDate, 1)));
+    document.getElementById("prevMonthBtn").addEventListener("click", () => render(addDays(currentSelectedDate, -28)));
+    document.getElementById("nextMonthBtn").addEventListener("click", () => render(addDays(currentSelectedDate, 28)));
+
+    updateProfileUI();
+    render(currentSelectedDate);
+  </script>
+</body>
+</html>
