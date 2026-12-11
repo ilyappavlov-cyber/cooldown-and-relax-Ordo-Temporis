@@ -785,10 +785,16 @@
       }
       return events;
     }
-    let userProfile = JSON.parse(localStorage.getItem("smzh_profile") || '{"name":"","events":[]}');
+        let userProfile = { name: "", events: [] };
+    try {
+      const saved = localStorage.getItem("smzh_profile");
+      if (saved) userProfile = JSON.parse(saved);
+    } catch (e) {}
 
     function saveProfile() {
-      localStorage.setItem("smzh_profile", JSON.stringify(userProfile));
+      try {
+        localStorage.setItem("smzh_profile", JSON.stringify(userProfile));
+      } catch (e) {}
       updateProfileUI();
       render(currentSelectedDate);
     }
