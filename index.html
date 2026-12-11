@@ -1047,7 +1047,7 @@
 
       grid.innerHTML = html;
 
-      grid.querySelectorAll(".day-cel").forEach(cell => {
+      grid.querySelectorAll(".day-cell").forEach(cell => {
         cell.addEventListener("click", () => {
           const offset = parseInt(cell.getAttribute("data-offset"), 10);
           render(addDays(info.startEquinox, offset));
